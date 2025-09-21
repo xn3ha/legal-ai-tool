@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMind AI - Intelligent Document Analysis</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Variables for easy theme management */
+        :root {
+            --bg-dark: #111827;
+            --card-dark: #1F2937;
+            --border-color: #374151;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #7c3aed;
+            --text-primary: #F9FAFB;
+            --text-secondary: #9CA3AF;
+            --success-color: #10B981;
+        }
+
+        /* General Body Styling */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            display: grid;
+            place-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        /* Header with Logo */
+        .header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .logo .logo-glow {
+            filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.7));
+        }
+
+        .app-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: black(--text-primary);
+        }
+        
+        .app-title span {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Card for interactions */
+        .upload-card {
+            background-color: var(--card-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2), 0 8px 10px -6px rgb(0 0 0 / 0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* All interaction states */
+        .card-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .card-state h2 {
+            margin: 0.5rem 0 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-state p {
+            margin: 0 0 1.5rem;
+            color: var(--text-secondary);
+            max-width: 350px;
+            line-height: 1.6;
+        }
+        
+        .icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        /* Flexbox for the two buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* File Upload Button */
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.secondary-btn {
+            background: var(--card-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            box-shadow: none;
+        }
+
+        .btn.secondary-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4), 0 4px 6px -4px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4), 0 4px 6px -4px rgba(79, 70, 229, 0.4);
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        /* Text Input Styling */
+        textarea {
+            width: 100%;
+            height: 200px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        
+        textarea:focus {
+            border-color: var(--accent-primary);
+        }
+
+        /* Processing State Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-secondary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        
+        #filename {
+            font-weight: 500;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Result State Styling */
+        #result-state {
+            animation: fadeIn 0.5s ease-in-out;
+            text-align: left;
+            width: 100%;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .result-title h2 {
+           margin: 0;
+        }
+        
+        .result-title .icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0;
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+        
+        .result-content {
+            background-color: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-content h3 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .result-content p {
+            margin: 0 0 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+        .result-content p:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* New styling for simplified text result */
+        .simplified-text-content h3 {
+             color: var(--accent-primary);
+        }
+        .simplified-text-content p {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide elements by default */
+        .hidden {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:var(--accent-primary); stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:var(--accent-secondary); stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <path d="M20,10 L80,10 C85,10 90,15 90,20 L90,80 C90,85 85,90 80,90 L20,90 C15,90 10,85 10,80 L10,20 C10,15 15,10 20,10 Z" fill="var(--card-dark)" stroke="var(--border-color)" stroke-width="4"/>
+                <g class="logo-glow">
+                    <path d="M30 35 H 70 M 30 50 H 70 M 30 65 H 50" stroke="url(#logoGradient)" stroke-width="6" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h1 class="app-title">DocuMind <span>AI</span></h1>
+        </header>
+
+        <main class="upload-card">
+
+            <div id="upload-state" class="card-state">
+                <div class="icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                </div>
+                <h2>Upload Your Document</h2>
+                <p>Submit any document (PDF, DOCX, TXT) and our AI will instantly analyze its content and extract key insights for you.</p>
+                <div class="btn-group">
+                    <div class="upload-btn-wrapper">
+                        <button class="btn">Select Document</button>
+                        <input type="file" id="file-upload" />
+                    </div>
+                    <button id="input-btn" class="btn secondary-btn">Enter Text</button>
+                </div>
+            </div>
+
+            <div id="text-input-state" class="card-state hidden">
+                <div class="icon">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary);"><path d="M12 20h9"/><path d="M12 4h9"/><path d="M12 12h9"/><path d="M3 3v20l3-3 3 3V3z"/></svg>
+                </div>
+                <h2>Enter Your Text</h2>
+                <p>Paste or type the text you want to analyze below.</p>
+                <textarea id="text-input" placeholder="Paste your document content here..."></textarea>
+                <div class="btn-group">
+                    <button id="analyze-text-btn" class="btn">Start Analysis</button>
+                    <button id="simplify-text-btn" class="btn secondary-btn">Simplify Text</button>
+                </div>
+            </div>
+
+            <div id="processing-state" class="card-state hidden">
+                <div class="spinner"></div>
+                <h2>Analyzing Document</h2>
+                <p>Our AI is scanning your file. This will only take a moment. Please wait...</p>
+                <p id="filename"></p>
+            </div>
+
+            <div id="result-state" class="card-state hidden">
+                <div class="result-title">
+                     <div class="icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: var(--success-color);"><polyline points="20 6 9 17 4 12"/></svg>
+                     </div>
+                     <h2>Analysis Complete</h2>
+                     <div class="btn-group">
+    <button id="translate-btn" class="btn secondary-btn">🌍 Translate Summary</button>
+    <select id="language-select" class="btn secondary-btn">
+    <option value="en">English</option>
+    <option value="hi">Hindi</option>
+    <option value="ta">Tamil</option>
+    <option value="te">Telugu</option>
+    <option value="bn">Bengali</option>
+    <option value="ml">Malayalam</option>
+    <option value="kn">Kannada</option>
+    <option value="mr">Marathi</option>
+    <option value="gu">Gujarati</option>
+    <option value="pa">Punjabi</option>
+    <option value="ur">Urdu</option>
+    <option value="as">Assamese</option>
+    <option value="or">Odia</option>
+    <option value="sd">Sindhi</option>
+    <option value="sa">Sanskrit</option>
+    <option value="ne">Nepali</option>
+    <option value="kok">Konkani</option>
+</select>
+
+    <button id="read-summary-btn" class="btn secondary-btn">🔊 Read Summary</button>
+    <button id="read-translation-btn" class="btn secondary-btn">🔊 Read Translation</button>
+</div>
+
+                </div>
+               
+                <div class="result-content" id="analysis-results-container">
+                    <h3>Key Insights Extracted</h3>
+                    <p>
+                        <strong>Summary:</strong> This document outlines a proposal for a new marketing strategy focusing on digital outreach and social media engagement to target a younger demographic.
+                    </p>
+                    <h3>Actionable Items</h3>
+                    <p>
+                        Allocate budget for Q4 social media campaigns. Schedule a follow-up meeting with the design team to create new ad visuals.
+                    </p>
+                </div>
+                <button class="btn" id="reset-btn">Scan Another Document</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Get references to all the necessary DOM elements
+        const fileUpload = document.getElementById('file-upload');
+        const uploadState = document.getElementById('upload-state');
+        const processingState = document.getElementById('processing-state');
+        const resultState = document.getElementById('result-state');
+        const filenameDisplay = document.getElementById('filename');
+        const resetButton = document.getElementById('reset-btn');
+
+        // New elements for text input
+        const inputBtn = document.getElementById('input-btn');
+        const textInputState = document.getElementById('text-input-state');
+        const textInput = document.getElementById('text-input');
+        const analyzeTextBtn = document.getElementById('analyze-text-btn');
+        
+        // New elements for simplification
+        const simplifyTextBtn = document.getElementById('simplify-text-btn');
+        const analysisResultsContainer = document.getElementById('analysis-results-container');
+        
+        // --- THIS IS THE CODE THAT MAKES THE BUTTONS WORKABLE ---
+
+        // 1. "Select Document" Button
+        // The file input itself acts as the button. When a file is selected, the 'change' event fires.
+        fileUpload.addEventListener('change', (event) => {
+            const files = event.target.files;
+            if (files.length > 0) {
+                const file = files[0];
+                handleFileUpload(file);
+            }
+        });
+        
+        // 2. "Enter Text" Button
+        // This addEventListener listens for a 'click' on the button with the ID 'input-btn'.
+        // When clicked, it hides the upload section and shows the text input section.
+        inputBtn.addEventListener('click', () => {
+            uploadState.classList.add('hidden');
+            textInputState.classList.remove('hidden');
+        });
+
+        // 3. "Start Analysis" Button
+        // This addEventListener listens for a 'click' on the button with the ID 'analyze-text-btn'.
+        // When clicked, it checks if there's text and then starts the analysis process.
+        analyzeTextBtn.addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (text.length > 0) {
+                handleTextAnalysis(text);
+            }
+        });
+
+        // 4. "Simplify Text" Button
+        // This addEventListener listens for a 'click' on the button with the ID 'simplify-text-btn'.
+        // When clicked, it performs a text simplification (simulated) and updates the UI.
+        simplifyTextBtn.addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (text.length > 0) {
+                handleTextSimplification(text);
+            }
+        });
+
+        // 5. "Scan Another Document" Button
+        // This addEventListener listens for a 'click' on the button with the ID 'reset-btn'.
+        // When clicked, it resets the entire UI to the initial state.
+        resetButton.addEventListener('click', () => {
+            // Hide result state and show the initial upload state
+            resultState.classList.add('hidden');
+            uploadState.classList.remove('hidden');
+            
+            // Reset the file input and text area
+            fileUpload.value = null; 
+            textInput.value = '';
+
+            // Reset the content in the results container to its original state
+            analysisResultsContainer.innerHTML = `
+                <h3>Key Insights Extracted</h3>
+                <p>
+                    <strong>Summary:</strong> This document outlines a proposal for a new marketing strategy focusing on digital outreach and social media engagement to target a younger demographic.
+                </p>
+                <h3>Actionable Items</h3>
+                <p>
+                    Allocate budget for Q4 social media campaigns. Schedule a follow-up meeting with the design team to create new ad visuals.
+                </p>
+            `;
+            analysisResultsContainer.classList.remove('simplified-text-content'); // Remove class
+        });
+
+        // --- FUNCTIONS CALLED BY THE BUTTONS ---
+        
+        // Main function to handle the file upload UI flow
+        function handleFileUpload(file) {
+            filenameDisplay.textContent = file.name;
+            uploadState.classList.add('hidden');
+            processingState.classList.remove('hidden');
+
+            setTimeout(() => {
+                processingState.classList.add('hidden');
+                resultState.classList.remove('hidden');
+            }, 3000); // 3-second delay for simulation
+        }
+
+        // Main function to handle the text analysis UI flow
+        function handleTextAnalysis(text) {
+            textInputState.classList.add('hidden');
+            processingState.querySelector('h2').textContent = 'Analyzing Text';
+            processingState.querySelector('p').textContent = 'Our AI is scanning your input. Please wait...';
+            filenameDisplay.classList.add('hidden');
+            processingState.classList.remove('hidden');
+
+            setTimeout(() => {
+                processingState.classList.add('hidden');
+                resultState.classList.remove('hidden');
+                
+                // Reset processing state message for future use
+                processingState.querySelector('h2').textContent = 'Analyzing Document';
+                processingState.querySelector('p').textContent = 'Our AI is scanning your file. This will only take a moment. Please wait...';
+                filenameDisplay.classList.remove('hidden');
+            }, 3000); // 3-second delay for simulation
+        }
+
+        // NEW FUNCTION: Handle the text simplification UI flow
+        function handleTextSimplification(text) {
+            textInputState.classList.add('hidden');
+            processingState.querySelector('h2').textContent = 'Simplifying Text';
+            processingState.querySelector('p').textContent = 'Our AI is simplifying your text. Please wait...';
+            filenameDisplay.classList.add('hidden');
+            processingState.classList.remove('hidden');
+
+            setTimeout(() => {
+                // Simulate a simplified result
+                const simplifiedResult = `
+                    <h3>Simplified Version</h3>
+                    <p>${text.replace(/(\w+,\s\w+)/g, 'simple words').replace(/(\w+)/g, 'easy to understand')}</p>
+                `;
+
+                // Update the result container with the simplified content
+                analysisResultsContainer.innerHTML = simplifiedResult;
+                analysisResultsContainer.classList.add('simplified-text-content'); // Add a new class for specific styling
+                
+                // Show the result state
+                processingState.classList.add('hidden');
+                resultState.classList.remove('hidden');
+                
+                // Reset processing state message for future use
+                processingState.querySelector('h2').textContent = 'Analyzing Document';
+                processingState.querySelector('p').textContent = 'Our AI is scanning your file. This will only take a moment. Please wait...';
+                filenameDisplay.classList.remove('hidden');
+            }, 3000); // 3-second delay for simulation
+        }
+        const translateBtn = document.getElementById('translate-btn');
+const languageSelect = document.getElementById('language-select');
+const readSummaryBtn = document.getElementById('read-summary-btn');
+const readTranslationBtn = document.getElementById('read-translation-btn');
+
+let translatedText = ""; // Store translated version
+
+// 1. Translate Summary
+translateBtn.addEventListener('click', () => {
+    const summaryEl = analysisResultsContainer.querySelector('p');
+    const summaryText = summaryEl ? summaryEl.innerText : "";
+    const targetLang = languageSelect.value;
+
+    if (!summaryText) return;
+
+    // Using Google Translate API or deep-translator via backend
+    // For simulation, we just append "[Translated]"
+    translatedText = summaryText + ` [Translated to ${targetLang}]`;
+
+    // Show translated text below original
+    const translationEl = document.createElement('p');
+    translationEl.id = 'translated-text';
+    translationEl.style.marginTop = '1rem';
+    translationEl.style.color = '#10B981';
+    translationEl.textContent = translatedText;
+
+    // Remove previous translation if exists
+    const oldTranslation = document.getElementById('translated-text');
+    if (oldTranslation) oldTranslation.remove();
+
+    analysisResultsContainer.appendChild(translationEl);
+});
+
+// 2. Read Summary Aloud
+readSummaryBtn.addEventListener('click', () => {
+    const summaryEl = analysisResultsContainer.querySelector('p');
+    if (!summaryEl) return;
+
+    const utterance = new SpeechSynthesisUtterance(summaryEl.innerText);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+});
+
+// 3. Read Translated Text Aloud
+readTranslationBtn.addEventListener('click', () => {
+    if (!translatedText) return;
+    const utterance = new SpeechSynthesisUtterance(translatedText);
+    utterance.lang = languageSelect.value;
+    window.speechSynthesis.speak(utterance);
+});
+
+    </script>
+</body>
+</html>

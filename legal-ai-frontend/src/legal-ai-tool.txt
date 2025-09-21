@@ -1,0 +1,13 @@
+legal-ai-tool/
+│
+├── legal-ai-backend/
+│   ├── app.py
+│   ├── Requirements.txt
+│   ├── google-creds.json (optional, for Google APIs)
+│   ├── legal_ai_env/ or venv/ (Python virtual environment)
+│
+└── legal-ai-frontend/
+    ├── package.json
+    ├── public/
+    └── src/
+        └── App.js
